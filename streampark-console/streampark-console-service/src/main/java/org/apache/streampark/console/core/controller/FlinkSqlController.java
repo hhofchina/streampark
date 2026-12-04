@@ -21,6 +21,7 @@ import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.ApiAlertException;
 import org.apache.streampark.console.base.exception.InternalException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.entity.Application;
 import org.apache.streampark.console.core.entity.FlinkSql;
@@ -56,6 +57,7 @@ public class FlinkSqlController {
   @Autowired private SqlCompleteService sqlComplete;
 
   @PostMapping("verify")
+  @OpenAPI
   public RestResponse verify(String sql, Long versionId, Long teamId) {
     sql = variableService.replaceVariable(teamId, sql);
     FlinkSqlValidationResult flinkSqlValidationResult = flinkSqlService.verifySql(sql, versionId);
@@ -83,6 +85,7 @@ public class FlinkSqlController {
 
   @PostMapping("list")
   @PermissionScope(app = "#flinkSql.appId", team = "#flinkSql.teamId")
+  @OpenAPI
   public RestResponse list(FlinkSql flinkSql, RestRequest request) {
     IPage<FlinkSql> page = flinkSqlService.page(flinkSql.getAppId(), request);
     return RestResponse.success(page);
@@ -91,6 +94,7 @@ public class FlinkSqlController {
   @PostMapping("delete")
   @RequiresPermissions("sql:delete")
   @PermissionScope(app = "#flinkSql.appId", team = "#teamId")
+  @OpenAPI
   public RestResponse delete(FlinkSql flinkSql) {
     Boolean deleted = flinkSqlService.removeById(flinkSql.getId());
     return RestResponse.success(deleted);
@@ -98,6 +102,7 @@ public class FlinkSqlController {
 
   @PostMapping("get")
   @PermissionScope(app = "#appId")
+  @OpenAPI
   public RestResponse get(Long appId, Long teamId, String id) throws InternalException {
     ApiAlertException.throwIfTrue(
         appId == null || teamId == null, "Permission denied, appId and teamId cannot be null");
@@ -114,12 +119,14 @@ public class FlinkSqlController {
 
   @PostMapping("history")
   @PermissionScope(app = "#app.id", team = "#app.teamId")
+  @OpenAPI
   public RestResponse sqlhistory(Application app) {
     List<FlinkSql> sqlList = flinkSqlService.history(app);
     return RestResponse.success(sqlList);
   }
 
   @PostMapping("sqlComplete")
+  @OpenAPI
   public RestResponse getSqlComplete(@NotNull(message = "{required}") String sql) {
     return RestResponse.success().put("word", sqlComplete.getComplete(sql));
   }

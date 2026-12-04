@@ -20,6 +20,7 @@ package org.apache.streampark.console.system.controller;
 import org.apache.streampark.common.util.DateUtils;
 import org.apache.streampark.console.base.domain.ResponseCode;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.enums.AuthenticationType;
 import org.apache.streampark.console.system.authentication.JWTToken;
 import org.apache.streampark.console.system.authentication.JWTUtil;
@@ -50,6 +51,7 @@ public class PassportController {
   @Autowired private Authenticator authenticator;
 
   @PostMapping("signin")
+  @OpenAPI
   public RestResponse signin(User loginUser) throws Exception {
 
     if (StringUtils.isEmpty(loginUser.getUsername())) {
@@ -89,6 +91,7 @@ public class PassportController {
   }
 
   @PostMapping("signout")
+  @OpenAPI
   public RestResponse signout() {
     SecurityUtils.getSubject().logout();
     return new RestResponse();

@@ -21,6 +21,7 @@ import org.apache.streampark.common.util.DateUtils;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.AlertException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.bean.AlertConfigWithParams;
 import org.apache.streampark.console.core.bean.AlertTemplate;
 import org.apache.streampark.console.core.entity.AlertConfig;
@@ -55,30 +56,35 @@ public class AlertController {
   @Autowired private AlertService alertService;
 
   @PostMapping(value = "/add")
+  @OpenAPI
   public RestResponse createAlertConfig(@RequestBody AlertConfigWithParams params) {
     boolean save = alertConfigService.save(AlertConfig.of(params));
     return RestResponse.success(save);
   }
 
   @PostMapping(value = "/exists")
+  @OpenAPI
   public RestResponse verifyAlertConfig(@RequestBody AlertConfigWithParams params) {
     boolean exist = alertConfigService.exist(AlertConfig.of(params));
     return RestResponse.success(exist);
   }
 
   @PostMapping(value = "/update")
+  @OpenAPI
   public RestResponse updateAlertConfig(@RequestBody AlertConfigWithParams params) {
     boolean update = alertConfigService.updateById(AlertConfig.of(params));
     return RestResponse.success(update);
   }
 
   @PostMapping("/get")
+  @OpenAPI
   public RestResponse getAlertConfig(@RequestBody AlertConfigWithParams params) {
     AlertConfig alertConfig = alertConfigService.getById(params.getId());
     return RestResponse.success(AlertConfigWithParams.of(alertConfig));
   }
 
   @PostMapping(value = "/list")
+  @OpenAPI
   public RestResponse alertConfigsPaginationList(
       @RequestBody AlertConfigWithParams params, RestRequest request) {
     IPage<AlertConfigWithParams> page = alertConfigService.page(params, request);
@@ -86,12 +92,14 @@ public class AlertController {
   }
 
   @PostMapping(value = "/listWithOutPage")
+  @OpenAPI
   public RestResponse alertConfigsList() {
     List<AlertConfig> page = alertConfigService.list();
     return RestResponse.success(page);
   }
 
   @DeleteMapping("/delete")
+  @OpenAPI
   public RestResponse deleteAlertConfig(
       @RequestParam("id") @NotNull(message = "config id must not be null") Long id) {
     boolean result = alertConfigService.deleteById(id);
@@ -99,6 +107,7 @@ public class AlertController {
   }
 
   @PostMapping("/send")
+  @OpenAPI
   public RestResponse sendAlert(Long id) throws AlertException {
     AlertTemplate alertTemplate = new AlertTemplate();
     alertTemplate.setTitle("Notify: StreamPark alert job for test");

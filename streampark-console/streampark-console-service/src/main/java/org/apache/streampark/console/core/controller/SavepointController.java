@@ -20,6 +20,7 @@ package org.apache.streampark.console.core.controller;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.InternalException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.entity.Application;
 import org.apache.streampark.console.core.entity.Savepoint;
@@ -50,6 +51,7 @@ public class SavepointController {
 
   @PostMapping("history")
   @PermissionScope(app = "#sp.appId", team = "#sp.teamId")
+  @OpenAPI
   public RestResponse history(Savepoint sp, RestRequest request) {
     IPage<Savepoint> page = savepointService.page(sp, request);
     return RestResponse.success(page);
@@ -58,6 +60,7 @@ public class SavepointController {
   @PostMapping("delete")
   @RequiresPermissions("savepoint:delete")
   @PermissionScope(app = "#sp.appId", team = "#sp.teamId")
+  @OpenAPI
   public RestResponse delete(Savepoint sp) throws InternalException {
     Savepoint savepoint = savepointService.getById(sp.getId());
     Application application = applicationService.getById(savepoint.getAppId());
@@ -68,6 +71,7 @@ public class SavepointController {
   @PostMapping("trigger")
   @RequiresPermissions("savepoint:trigger")
   @PermissionScope(app = "#savepoint.appId", team = "#savepoint.teamId")
+  @OpenAPI
   public RestResponse trigger(Savepoint savepoint, @Nullable String savepointPath)
       throws Exception {
     savepointService.trigger(savepoint.getAppId(), savepointPath);

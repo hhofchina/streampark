@@ -19,6 +19,7 @@ package org.apache.streampark.console.system.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.system.entity.Member;
 import org.apache.streampark.console.system.entity.Team;
@@ -51,6 +52,7 @@ public class MemberController {
 
   @PostMapping("list")
   @RequiresPermissions("member:view")
+  @OpenAPI
   public RestResponse memberList(RestRequest restRequest, Member member) {
     IPage<Member> userList = memberService.page(member, restRequest);
     return RestResponse.success(userList);
@@ -58,12 +60,14 @@ public class MemberController {
 
   @PostMapping("candidate_users")
   @RequiresPermissions("member:add")
+  @OpenAPI
   public RestResponse candidateUsers(Long teamId) {
     List<User> userList = memberService.findCandidateUsers(teamId);
     return RestResponse.success(userList);
   }
 
   @PostMapping("teams")
+  @OpenAPI
   public RestResponse listTeams(Long userId) {
     List<Team> teamList = memberService.findUserTeams(userId);
     return RestResponse.success(teamList);
@@ -72,6 +76,7 @@ public class MemberController {
   @PermissionScope(team = "#member.teamId")
   @PostMapping("post")
   @RequiresPermissions("member:add")
+  @OpenAPI
   public RestResponse create(@Valid Member member) {
     this.memberService.createMember(member);
     return RestResponse.success();
@@ -80,6 +85,7 @@ public class MemberController {
   @PermissionScope(team = "#member.teamId")
   @DeleteMapping("delete")
   @RequiresPermissions("member:delete")
+  @OpenAPI
   public RestResponse delete(Member member) {
     this.memberService.deleteMember(member);
     return RestResponse.success();
@@ -88,6 +94,7 @@ public class MemberController {
   @PermissionScope(team = "#member.teamId")
   @PutMapping("update")
   @RequiresPermissions("member:update")
+  @OpenAPI
   public RestResponse update(Member member) {
     this.memberService.updateMember(member);
     return RestResponse.success();

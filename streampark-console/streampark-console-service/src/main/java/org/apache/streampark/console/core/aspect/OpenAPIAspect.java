@@ -72,7 +72,7 @@ public class OpenAPIAspect {
   @Pointcut(
       "execution(public"
           + " org.apache.streampark.console.base.domain.RestResponse"
-          + " org.apache.streampark.console.core.controller.*.*(..))")
+          + " org.apache.streampark.console..*Controller.*(..))")
   public void openAPIPointcut() {}
 
   @SuppressWarnings("checkstyle:SimplifyBooleanExpression")

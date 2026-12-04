@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.common.util.AssertUtils;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.ExternalLink;
 import org.apache.streampark.console.core.service.ExternalLinkService;
 
@@ -48,12 +49,14 @@ public class ExternalLinkController {
 
   @PostMapping("/list")
   @RequiresPermissions("externalLink:view")
+  @OpenAPI
   public RestResponse list() {
     List<ExternalLink> externalLink = externalLinkService.list();
     return RestResponse.success(externalLink);
   }
 
   @PostMapping("/render")
+  @OpenAPI
   public RestResponse render(
       @NotNull(message = "The flink app id cannot be null") @RequestParam("appId") Long appId) {
     List<ExternalLink> renderedExternalLink = externalLinkService.render(appId);
@@ -62,6 +65,7 @@ public class ExternalLinkController {
 
   @PostMapping("/create")
   @RequiresPermissions("externalLink:create")
+  @OpenAPI
   public RestResponse create(@Valid ExternalLink externalLink) {
     externalLinkService.create(externalLink);
     return RestResponse.success();
@@ -69,6 +73,7 @@ public class ExternalLinkController {
 
   @PostMapping("/update")
   @RequiresPermissions("externalLink:update")
+  @OpenAPI
   public RestResponse update(@Valid ExternalLink externalLink) {
     AssertUtils.notNull(externalLink.getId(), "The link id cannot be null");
     externalLinkService.update(externalLink);
@@ -77,6 +82,7 @@ public class ExternalLinkController {
 
   @DeleteMapping("/delete")
   @RequiresPermissions("externalLink:delete")
+  @OpenAPI
   public RestResponse delete(
       @NotNull(message = "The link id cannot be null") @RequestParam("id") Long id) {
     externalLinkService.delete(id);

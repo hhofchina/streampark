@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.Application;
 import org.apache.streampark.console.core.entity.Variable;
 import org.apache.streampark.console.core.service.VariableService;
@@ -58,6 +59,7 @@ public class VariableController {
    */
   @PostMapping("page")
   @RequiresPermissions("variable:view")
+  @OpenAPI
   public RestResponse page(RestRequest restRequest, Variable variable) {
     IPage<Variable> page = variableService.page(variable, restRequest);
     for (Variable v : page.getRecords()) {
@@ -74,6 +76,7 @@ public class VariableController {
    * @return
    */
   @PostMapping("list")
+  @OpenAPI
   public RestResponse variableList(@RequestParam Long teamId, String keyword) {
     List<Variable> variableList = variableService.findByTeamId(teamId, keyword);
     for (Variable v : variableList) {
@@ -84,6 +87,7 @@ public class VariableController {
 
   @PostMapping("dependApps")
   @RequiresPermissions("variable:depend_apps")
+  @OpenAPI
   public RestResponse dependApps(RestRequest restRequest, Variable variable) {
     IPage<Application> dependApps = variableService.dependAppsPage(variable, restRequest);
     return RestResponse.success(dependApps);
@@ -91,6 +95,7 @@ public class VariableController {
 
   @PostMapping("post")
   @RequiresPermissions("variable:add")
+  @OpenAPI
   public RestResponse addVariable(@Valid Variable variable) {
     this.variableService.createVariable(variable);
     return RestResponse.success();
@@ -98,6 +103,7 @@ public class VariableController {
 
   @PutMapping("update")
   @RequiresPermissions("variable:update")
+  @OpenAPI
   public RestResponse updateVariable(@Valid Variable variable) {
     variableService.updateVariable(variable);
     return RestResponse.success();
@@ -105,6 +111,7 @@ public class VariableController {
 
   @PostMapping("showOriginal")
   @RequiresPermissions("variable:show_original")
+  @OpenAPI
   public RestResponse showOriginal(@RequestParam Long id) {
     Variable v = this.variableService.getById(id);
     return RestResponse.success(v);
@@ -112,12 +119,14 @@ public class VariableController {
 
   @DeleteMapping("delete")
   @RequiresPermissions("variable:delete")
+  @OpenAPI
   public RestResponse deleteVariable(@Valid Variable variable) {
     this.variableService.deleteVariable(variable);
     return RestResponse.success();
   }
 
   @PostMapping("check/code")
+  @OpenAPI
   public RestResponse checkVariableCode(
       @RequestParam Long teamId, @NotBlank(message = "{required}") String variableCode) {
     boolean result = this.variableService.findByVariableCode(teamId, variableCode) == null;

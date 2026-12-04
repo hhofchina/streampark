@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.YarnQueue;
 import org.apache.streampark.console.core.service.YarnQueueService;
 
@@ -48,24 +49,28 @@ public class YarnQueueController {
    * @return RestResponse with IPage<{@link YarnQueue}> object.
    */
   @PostMapping("list")
+  @OpenAPI
   public RestResponse list(RestRequest restRequest, YarnQueue yarnQueue) {
     IPage<YarnQueue> queuePage = yarnQueueService.page(yarnQueue, restRequest);
     return RestResponse.success(queuePage);
   }
 
   @PostMapping("check")
+  @OpenAPI
   public RestResponse check(YarnQueue yarnQueue) {
     return RestResponse.success(yarnQueueService.checkYarnQueue(yarnQueue));
   }
 
   @PostMapping("create")
   @RequiresPermissions("yarnQueue:create")
+  @OpenAPI
   public RestResponse create(YarnQueue yarnQueue) {
     return RestResponse.success(yarnQueueService.createYarnQueue(yarnQueue));
   }
 
   @PostMapping("update")
   @RequiresPermissions("yarnQueue:update")
+  @OpenAPI
   public RestResponse update(YarnQueue yarnQueue) {
     yarnQueueService.updateYarnQueue(yarnQueue);
     return RestResponse.success();
@@ -73,6 +78,7 @@ public class YarnQueueController {
 
   @PostMapping("delete")
   @RequiresPermissions("yarnQueue:delete")
+  @OpenAPI
   public RestResponse delete(YarnQueue yarnQueue) {
     yarnQueueService.deleteYarnQueue(yarnQueue);
     return RestResponse.success();

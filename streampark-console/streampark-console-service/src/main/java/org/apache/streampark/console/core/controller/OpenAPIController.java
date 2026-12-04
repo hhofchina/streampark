@@ -138,6 +138,7 @@ public class OpenAPIController {
   }
 
   @PostMapping("curl")
+  @OpenAPI
   public RestResponse copyOpenApiCurl(
       @NotBlank String name, String baseUrl, @NotNull Long appId, @NotNull Long teamId) {
     String url = openAPIComponent.getOpenApiCUrl(name, baseUrl, appId, teamId);
@@ -145,6 +146,7 @@ public class OpenAPIController {
   }
 
   @PostMapping("schema")
+  @OpenAPI
   public RestResponse schema(@NotBlank(message = "{required}") String name) {
     OpenAPISchema openAPISchema = openAPIComponent.getOpenAPISchema(name);
     return RestResponse.success(openAPISchema);

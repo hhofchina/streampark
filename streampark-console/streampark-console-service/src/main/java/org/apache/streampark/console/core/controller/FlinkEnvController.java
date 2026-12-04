@@ -20,6 +20,7 @@ package org.apache.streampark.console.core.controller;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.ApiDetailException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.FlinkEnv;
 import org.apache.streampark.console.core.service.FlinkEnvService;
 
@@ -42,24 +43,28 @@ public class FlinkEnvController {
   @Autowired private FlinkEnvService flinkEnvService;
 
   @PostMapping("page")
+  @OpenAPI
   public RestResponse findPage(FlinkEnv flinkEnv, RestRequest restRequest) {
     IPage<FlinkEnv> envs = flinkEnvService.findPage(flinkEnv, restRequest);
     return RestResponse.success(envs);
   }
 
   @PostMapping("list")
+  @OpenAPI
   public RestResponse list() {
     List<FlinkEnv> envs = flinkEnvService.list();
     return RestResponse.success(envs);
   }
 
   @PostMapping("check")
+  @OpenAPI
   public RestResponse check(FlinkEnv version) {
     Integer checkResp = flinkEnvService.check(version);
     return RestResponse.success(checkResp);
   }
 
   @PostMapping("create")
+  @OpenAPI
   public RestResponse create(FlinkEnv version) {
     try {
       flinkEnvService.create(version);
@@ -70,6 +75,7 @@ public class FlinkEnvController {
   }
 
   @PostMapping("get")
+  @OpenAPI
   public RestResponse get(Long id) throws Exception {
     FlinkEnv flinkEnv = flinkEnvService.getById(id);
     flinkEnv.unzipFlinkConf();
@@ -77,12 +83,14 @@ public class FlinkEnvController {
   }
 
   @PostMapping("sync")
+  @OpenAPI
   public RestResponse sync(Long id) throws Exception {
     flinkEnvService.syncConf(id);
     return RestResponse.success();
   }
 
   @PostMapping("update")
+  @OpenAPI
   public RestResponse update(FlinkEnv version) throws Exception {
     try {
       flinkEnvService.update(version);
@@ -93,18 +101,21 @@ public class FlinkEnvController {
   }
 
   @PostMapping("delete")
+  @OpenAPI
   public RestResponse delete(Long id) {
     flinkEnvService.delete(id);
     return RestResponse.success();
   }
 
   @PostMapping("validity")
+  @OpenAPI
   public RestResponse validity(FlinkEnv version) {
     flinkEnvService.validity(version.getId());
     return RestResponse.success(true);
   }
 
   @PostMapping("default")
+  @OpenAPI
   public RestResponse setDefault(Long id) {
     flinkEnvService.setDefault(id);
     return RestResponse.success();

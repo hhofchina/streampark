@@ -105,13 +105,20 @@ public class ShiroRealm extends AuthorizingRealm {
       case OPENAPI:
         // Check whether the token belongs to the api and whether the permission is valid
         AccessToken accessToken = accessTokenService.getByUserId(userId);
+        if (accessToken == null) {
+          throw new AuthenticationException("the openapi authorization token is invalid");
+        }
+        String storedToken;
         try {
-          String encryptToken = JWTUtil.encrypt(credential);
-          if (accessToken == null || !accessToken.getToken().equals(encryptToken)) {
-            throw new AuthenticationException("the openapi authorization token is invalid");
-          }
+          // JWTUtil.encrypt generates a random IV on every call, so re-encrypting the
+          // credential can never reproduce the stored ciphertext. The credential has
+          // already been decrypted by JWTFilter; decrypt the stored token before comparing.
+          storedToken = JWTUtil.decrypt(accessToken.getToken());
         } catch (Exception e) {
           throw new AuthenticationException(e);
+        }
+        if (!storedToken.equals(credential)) {
+          throw new AuthenticationException("the openapi authorization token is invalid");
         }
 
         if (AccessToken.STATUS_DISABLE.equals(accessToken.getStatus())) {

@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.common.util.HadoopUtils;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.bean.DockerConfig;
 import org.apache.streampark.console.core.bean.ResponseResult;
 import org.apache.streampark.console.core.bean.SenderEmail;
@@ -47,6 +48,7 @@ public class SettingController {
 
   @PostMapping("all")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse all() {
     LambdaQueryWrapper<Setting> query =
         new LambdaQueryWrapper<Setting>().orderByAsc(Setting::getOrderNum);
@@ -56,6 +58,7 @@ public class SettingController {
 
   @PostMapping("get")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse get(String key) {
     Setting setting = settingService.get(key);
     return RestResponse.success(setting);
@@ -63,6 +66,7 @@ public class SettingController {
 
   @PostMapping("update")
   @RequiresPermissions("setting:update")
+  @OpenAPI
   public RestResponse update(Setting setting) {
     boolean updated = settingService.update(setting);
     return RestResponse.success(updated);
@@ -70,6 +74,7 @@ public class SettingController {
 
   @PostMapping("docker")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse docker() {
     DockerConfig dockerConfig = settingService.getDockerConfig();
     return RestResponse.success(dockerConfig);
@@ -77,6 +82,7 @@ public class SettingController {
 
   @PostMapping("check/docker")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse checkDocker(DockerConfig dockerConfig) {
     ResponseResult result = settingService.checkDocker(dockerConfig);
     return RestResponse.success(result);
@@ -84,6 +90,7 @@ public class SettingController {
 
   @PostMapping("update/docker")
   @RequiresPermissions("setting:update")
+  @OpenAPI
   public RestResponse updateDocker(DockerConfig dockerConfig) {
     boolean updated = settingService.updateDocker(dockerConfig);
     return RestResponse.success(updated);
@@ -91,6 +98,7 @@ public class SettingController {
 
   @PostMapping("email")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse email() {
     SenderEmail senderEmail = settingService.getSenderEmail();
     return RestResponse.success(senderEmail);
@@ -98,6 +106,7 @@ public class SettingController {
 
   @PostMapping("check/email")
   @RequiresPermissions("setting:view")
+  @OpenAPI
   public RestResponse checkEmail(SenderEmail senderEmail) {
     ResponseResult result = settingService.checkEmail(senderEmail);
     return RestResponse.success(result);
@@ -105,12 +114,14 @@ public class SettingController {
 
   @PostMapping("update/email")
   @RequiresPermissions("setting:update")
+  @OpenAPI
   public RestResponse updateEmail(SenderEmail senderEmail) {
     boolean updated = settingService.updateEmail(senderEmail);
     return RestResponse.success(updated);
   }
 
   @PostMapping("check/hadoop")
+  @OpenAPI
   public RestResponse checkHadoop() {
     try {
       HadoopUtils.hdfs().getStatus();
