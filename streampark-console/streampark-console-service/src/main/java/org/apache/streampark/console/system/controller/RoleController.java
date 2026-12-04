@@ -19,6 +19,7 @@ package org.apache.streampark.console.system.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.system.entity.Role;
 import org.apache.streampark.console.system.entity.RoleMenu;
 import org.apache.streampark.console.system.service.RoleMenuServie;
@@ -53,18 +54,21 @@ public class RoleController {
 
   @PostMapping("list")
   @RequiresPermissions("role:view")
+  @OpenAPI
   public RestResponse roleList(RestRequest restRequest, Role role) {
     IPage<Role> roleList = roleService.page(role, restRequest);
     return RestResponse.success(roleList);
   }
 
   @PostMapping("check/name")
+  @OpenAPI
   public RestResponse checkRoleName(@NotBlank(message = "{required}") String roleName) {
     Role result = this.roleService.findByName(roleName);
     return RestResponse.success(result == null);
   }
 
   @PostMapping("menu")
+  @OpenAPI
   public RestResponse getRoleMenus(@NotBlank(message = "{required}") String roleId) {
     List<RoleMenu> list = this.roleMenuServie.getByRoleId(roleId);
     List<String> roleMenus =
@@ -76,6 +80,7 @@ public class RoleController {
 
   @PostMapping("post")
   @RequiresPermissions("role:add")
+  @OpenAPI
   public RestResponse addRole(@Valid Role role) {
     this.roleService.createRole(role);
     return RestResponse.success();
@@ -83,6 +88,7 @@ public class RoleController {
 
   @DeleteMapping("delete")
   @RequiresPermissions("role:delete")
+  @OpenAPI
   public RestResponse deleteRole(Long roleId) {
     this.roleService.deleteRole(roleId);
     return RestResponse.success();
@@ -90,6 +96,7 @@ public class RoleController {
 
   @PutMapping("update")
   @RequiresPermissions("role:update")
+  @OpenAPI
   public RestResponse updateRole(Role role) throws Exception {
     this.roleService.updateRole(role);
     return RestResponse.success();

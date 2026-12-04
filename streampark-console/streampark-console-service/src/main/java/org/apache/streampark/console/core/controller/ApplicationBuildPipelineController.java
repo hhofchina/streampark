@@ -18,6 +18,7 @@
 package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.bean.AppBuildDockerResolvedDetail;
 import org.apache.streampark.console.core.entity.AppBuildPipeline;
@@ -68,6 +69,7 @@ public class ApplicationBuildPipelineController {
   @PermissionScope(app = "#appId")
   @PostMapping(value = "build")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse buildApplication(Long appId, boolean forceBuild) throws Exception {
     return applicationService.buildApplication(appId, forceBuild);
   }
@@ -81,6 +83,7 @@ public class ApplicationBuildPipelineController {
   @PostMapping("/detail")
   @PermissionScope(app = "#appId")
   @RequiresPermissions("app:view")
+  @OpenAPI
   public RestResponse getBuildProgressDetail(Long appId) {
     Map<String, Object> details = new HashMap<>(0);
     Optional<AppBuildPipeline> pipeline = appBuildPipeService.getCurrentBuildPipeline(appId);

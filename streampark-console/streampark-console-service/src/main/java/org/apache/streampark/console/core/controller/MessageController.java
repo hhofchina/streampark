@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.Message;
 import org.apache.streampark.console.core.enums.NoticeType;
 import org.apache.streampark.console.core.service.MessageService;
@@ -40,6 +41,7 @@ public class MessageController {
   @Autowired private MessageService messageService;
 
   @PostMapping("notice")
+  @OpenAPI
   public RestResponse notice(Integer type, RestRequest request) {
     NoticeType noticeType = NoticeType.of(type);
     IPage<Message> pages = messageService.getUnRead(noticeType, request);
@@ -47,6 +49,7 @@ public class MessageController {
   }
 
   @PostMapping("clear")
+  @OpenAPI
   public RestResponse clear(Long id) {
     return RestResponse.success(messageService.removeById(id));
   }

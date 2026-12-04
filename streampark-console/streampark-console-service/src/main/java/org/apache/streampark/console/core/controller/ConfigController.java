@@ -20,6 +20,7 @@ package org.apache.streampark.console.core.controller;
 import org.apache.streampark.common.util.HadoopConfigUtils;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.entity.Application;
 import org.apache.streampark.console.core.entity.ApplicationConfig;
 import org.apache.streampark.console.core.service.ApplicationConfigService;
@@ -47,24 +48,28 @@ public class ConfigController {
   @Autowired private ApplicationConfigService applicationConfigService;
 
   @PostMapping("get")
+  @OpenAPI
   public RestResponse get(Long id) {
     ApplicationConfig config = applicationConfigService.get(id);
     return RestResponse.success(config);
   }
 
   @PostMapping("template")
+  @OpenAPI
   public RestResponse template() {
     String config = applicationConfigService.readTemplate();
     return RestResponse.success(config);
   }
 
   @PostMapping("list")
+  @OpenAPI
   public RestResponse list(ApplicationConfig config, RestRequest request) {
     IPage<ApplicationConfig> page = applicationConfigService.page(config, request);
     return RestResponse.success(page);
   }
 
   @PostMapping("history")
+  @OpenAPI
   public RestResponse history(Application application) {
     List<ApplicationConfig> history = applicationConfigService.history(application);
     return RestResponse.success(history);
@@ -72,6 +77,7 @@ public class ConfigController {
 
   @PostMapping("delete")
   @RequiresPermissions("conf:delete")
+  @OpenAPI
   public RestResponse delete(Long id) {
     Boolean deleted = applicationConfigService.removeById(id);
     return RestResponse.success(deleted);
@@ -79,6 +85,7 @@ public class ConfigController {
 
   @PostMapping("sysHadoopConf")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse getSystemHadoopConfig() {
     Map<String, Map<String, String>> result =
         ImmutableMap.of(

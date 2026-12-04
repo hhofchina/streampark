@@ -20,6 +20,7 @@ package org.apache.streampark.console.core.controller;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.InternalException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.bean.ResponseResult;
 import org.apache.streampark.console.core.entity.FlinkCluster;
 import org.apache.streampark.console.core.service.FlinkClusterService;
@@ -48,24 +49,28 @@ public class FlinkClusterController {
   @Autowired private ServiceHelper serviceHelper;
 
   @PostMapping("page")
+  @OpenAPI
   public RestResponse findPage(FlinkCluster flinkCluster, RestRequest restRequest) {
     IPage<FlinkCluster> flinkClusters = flinkClusterService.findPage(flinkCluster, restRequest);
     return RestResponse.success(flinkClusters);
   }
 
   @PostMapping("list")
+  @OpenAPI
   public RestResponse list() {
     List<FlinkCluster> flinkClusters = flinkClusterService.listCluster();
     return RestResponse.success(flinkClusters);
   }
 
   @PostMapping("remoteUrl")
+  @OpenAPI
   public RestResponse remoteUrl(Long id) {
     FlinkCluster cluster = flinkClusterService.getById(id);
     return RestResponse.success(cluster.getAddress());
   }
 
   @PostMapping("check")
+  @OpenAPI
   public RestResponse check(FlinkCluster cluster) {
     ResponseResult checkResult = flinkClusterService.check(cluster);
     return RestResponse.success(checkResult);
@@ -73,6 +78,7 @@ public class FlinkClusterController {
 
   @PostMapping("create")
   @RequiresPermissions("cluster:create")
+  @OpenAPI
   public RestResponse create(FlinkCluster cluster) {
     Boolean success = flinkClusterService.create(cluster, serviceHelper.getUserId());
     return RestResponse.success(success);
@@ -80,30 +86,35 @@ public class FlinkClusterController {
 
   @PostMapping("update")
   @RequiresPermissions("cluster:update")
+  @OpenAPI
   public RestResponse update(FlinkCluster cluster) {
     flinkClusterService.update(cluster);
     return RestResponse.success();
   }
 
   @PostMapping("get")
+  @OpenAPI
   public RestResponse get(Long id) throws InternalException {
     FlinkCluster cluster = flinkClusterService.getById(id);
     return RestResponse.success(cluster);
   }
 
   @PostMapping("start")
+  @OpenAPI
   public RestResponse start(Long id) {
     flinkClusterService.start(id);
     return RestResponse.success();
   }
 
   @PostMapping("shutdown")
+  @OpenAPI
   public RestResponse shutdown(Long id) {
     flinkClusterService.shutdown(id);
     return RestResponse.success();
   }
 
   @PostMapping("delete")
+  @OpenAPI
   public RestResponse delete(Long id) {
     flinkClusterService.delete(id);
     return RestResponse.success();

@@ -23,6 +23,7 @@ import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.InternalException;
 import org.apache.streampark.console.core.annotation.AppUpdated;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.entity.Application;
 import org.apache.streampark.console.core.entity.ApplicationBackUp;
@@ -65,6 +66,7 @@ public class ApplicationController {
   @PostMapping("get")
   @PermissionScope(app = "#app.id")
   @RequiresPermissions("app:detail")
+  @OpenAPI
   public RestResponse get(Application app) {
     Application application = applicationService.getApp(app);
     return RestResponse.success(application);
@@ -73,6 +75,7 @@ public class ApplicationController {
   @PermissionScope(team = "#app.teamId")
   @PostMapping("create")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse create(Application app) throws IOException {
     boolean saved = applicationService.create(app);
     return RestResponse.success(saved);
@@ -81,6 +84,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id", team = "#app.teamId")
   @PostMapping(value = "copy")
   @RequiresPermissions("app:copy")
+  @OpenAPI
   public RestResponse copy(Application app) throws IOException {
     Long id = applicationService.copy(app);
     Map<String, String> data = new HashMap<>();
@@ -94,6 +98,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id")
   @PostMapping("update")
   @RequiresPermissions("app:update")
+  @OpenAPI
   public RestResponse update(Application app) {
     applicationService.update(app);
     return RestResponse.success(true);
@@ -101,6 +106,7 @@ public class ApplicationController {
 
   @PostMapping("dashboard")
   @PermissionScope(team = "#app.teamId")
+  @OpenAPI
   public RestResponse dashboard(Application app) {
     Map<String, Serializable> map = applicationService.dashboard(app.getTeamId());
     return RestResponse.success(map);
@@ -109,6 +115,7 @@ public class ApplicationController {
   @PostMapping("list")
   @PermissionScope(team = "#app.teamId")
   @RequiresPermissions("app:view")
+  @OpenAPI
   public RestResponse list(Application app, RestRequest request) {
     IPage<Application> applicationList = applicationService.page(app, request);
     return RestResponse.success(applicationList);
@@ -118,6 +125,7 @@ public class ApplicationController {
   @PostMapping("mapping")
   @PermissionScope(app = "#app.id")
   @RequiresPermissions("app:mapping")
+  @OpenAPI
   public RestResponse mapping(Application app) {
     boolean flag = applicationService.mapping(app);
     return RestResponse.success(flag);
@@ -127,6 +135,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id")
   @PostMapping("revoke")
   @RequiresPermissions("app:release")
+  @OpenAPI
   public RestResponse revoke(Application app) {
     applicationService.revoke(app);
     return RestResponse.success();
@@ -135,6 +144,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id", team = "#app.teamId")
   @PostMapping(value = "check_start")
   @RequiresPermissions("app:start")
+  @OpenAPI
   public RestResponse checkStart(Application app) {
     AppExistsState stateEnum = applicationService.checkStart(app);
     return RestResponse.success(stateEnum.get());
@@ -143,6 +153,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id", team = "#app.teamId")
   @PostMapping(value = "start")
   @RequiresPermissions("app:start")
+  @OpenAPI
   public RestResponse start(Application app) {
     try {
       applicationService.checkEnv(app);
@@ -156,6 +167,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id", team = "#app.teamId")
   @PostMapping(value = "cancel")
   @RequiresPermissions("app:cancel")
+  @OpenAPI
   public RestResponse cancel(Application app) throws Exception {
     applicationService.cancel(app);
     return RestResponse.success();
@@ -165,18 +177,21 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id")
   @PostMapping("abort")
   @RequiresPermissions("app:cancel")
+  @OpenAPI
   public RestResponse abort(Application app) {
     applicationService.abort(app);
     return RestResponse.success();
   }
 
   @PostMapping("yarn")
+  @OpenAPI
   public RestResponse yarn() {
     return RestResponse.success(YarnUtils.getRMWebAppProxyURL());
   }
 
   @PostMapping("name")
   @PermissionScope(app = "#app.id", team = "#app.teamId")
+  @OpenAPI
   public RestResponse yarnName(Application app) {
     String yarnName = applicationService.getYarnName(app);
     return RestResponse.success(yarnName);
@@ -184,12 +199,14 @@ public class ApplicationController {
 
   @PostMapping("checkName")
   @PermissionScope(app = "#app.id", team = "#app.teamId")
+  @OpenAPI
   public RestResponse checkName(Application app) {
     AppExistsState exists = applicationService.checkExists(app);
     return RestResponse.success(exists.get());
   }
 
   @PostMapping("readConf")
+  @OpenAPI
   public RestResponse readConf(String config) throws IOException {
     String content = applicationService.readConf(config);
     return RestResponse.success(content);
@@ -197,6 +214,7 @@ public class ApplicationController {
 
   @PostMapping("main")
   @PermissionScope(app = "#app.id", team = "#app.teamId")
+  @OpenAPI
   public RestResponse getMain(Application app) {
     String mainClass = applicationService.getMain(app);
     return RestResponse.success(mainClass);
@@ -204,6 +222,7 @@ public class ApplicationController {
 
   @PostMapping("backups")
   @PermissionScope(app = "#backUp.appId", team = "#backUp.teamId")
+  @OpenAPI
   public RestResponse backups(ApplicationBackUp backUp, RestRequest request) {
     IPage<ApplicationBackUp> backups = backUpService.page(backUp, request);
     return RestResponse.success(backups);
@@ -211,6 +230,7 @@ public class ApplicationController {
 
   @PostMapping("optionlog")
   @PermissionScope(app = "#log.appId", team = "#log.teamId")
+  @OpenAPI
   public RestResponse log(ApplicationLog log, RestRequest request) {
     IPage<ApplicationLog> applicationList = applicationLogService.page(log, request);
     return RestResponse.success(applicationList);
@@ -219,6 +239,7 @@ public class ApplicationController {
   @PermissionScope(app = "#log.appId", team = "#log.teamId")
   @PostMapping("deleteOperationLog")
   @RequiresPermissions("app:delete")
+  @OpenAPI
   public RestResponse deleteOperationLog(ApplicationLog log) {
     Boolean deleted = applicationLogService.delete(log);
     return RestResponse.success(deleted);
@@ -227,6 +248,7 @@ public class ApplicationController {
   @PermissionScope(app = "#app.id", team = "#app.teamId")
   @PostMapping("delete")
   @RequiresPermissions("app:delete")
+  @OpenAPI
   public RestResponse delete(Application app) throws InternalException {
     Boolean deleted = applicationService.delete(app);
     return RestResponse.success(deleted);
@@ -234,12 +256,14 @@ public class ApplicationController {
 
   @PermissionScope(app = "#backUp.appId")
   @PostMapping("deletebak")
+  @OpenAPI
   public RestResponse deleteBak(ApplicationBackUp backUp) throws InternalException {
     Boolean deleted = backUpService.delete(backUp.getId());
     return RestResponse.success(deleted);
   }
 
   @PostMapping("checkjar")
+  @OpenAPI
   public RestResponse checkjar(String jar) {
     File file = new File(jar);
     try {
@@ -252,12 +276,14 @@ public class ApplicationController {
 
   @PostMapping("upload")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse upload(MultipartFile file) throws Exception {
     String uploadPath = applicationService.upload(file);
     return RestResponse.success(uploadPath);
   }
 
   @PostMapping("verifySchema")
+  @OpenAPI
   public RestResponse verifySchema(String path) {
     final URI uri = URI.create(path);
     final String scheme = uri.getScheme();
@@ -281,6 +307,7 @@ public class ApplicationController {
 
   @PostMapping("checkSavepointPath")
   @PermissionScope(app = "#app.id", team = "#app.teamId")
+  @OpenAPI
   public RestResponse checkSavepointPath(Application app) throws Exception {
     String error = applicationService.checkSavepointPath(app);
     if (error == null) {
@@ -292,6 +319,7 @@ public class ApplicationController {
 
   @PermissionScope(app = "#id")
   @PostMapping(value = "k8sStartLog")
+  @OpenAPI
   public RestResponse k8sStartLog(Long id, Integer offset, Integer limit) throws Exception {
     String resp = applicationService.k8sStartLog(id, offset, limit);
     return RestResponse.success(resp);

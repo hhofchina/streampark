@@ -22,7 +22,6 @@ import org.apache.streampark.common.util.ReflectUtils;
 import org.apache.streampark.console.base.util.Tuple2;
 import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.bean.OpenAPISchema;
-import org.apache.streampark.console.core.controller.OpenAPIController;
 import org.apache.streampark.console.core.service.ServiceHelper;
 import org.apache.streampark.console.system.service.AccessTokenService;
 
@@ -30,17 +29,35 @@ import org.apache.commons.lang3.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.ValueConstants;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Parameter;
+import java.security.Principal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,36 +105,59 @@ public class OpenAPIComponent {
         .getSchema()
         .forEach(
             c -> {
-              if (c.isRequired()) {
-                if (c.getBindFor().equals("appId")) {
-                  curlBuilder.addFormData(c.getName(), appId);
-                }
+              String value;
+              if ("appId".equals(c.getBindFor())) {
+                value = appId == null ? "" : appId.toString();
               } else {
-                curlBuilder.addFormData(c.getName(), c.getDefaultValue());
+                value = c.getDefaultValue();
               }
+              curlBuilder.addFormData(c.getName(), value == null ? "" : value);
             });
     return curlBuilder.build();
   }
 
   private void initOpenAPISchema() {
     initTypes();
-    Class<?> clazz = OpenAPIController.class;
-    RequestMapping requestMapping = clazz.getDeclaredAnnotation(RequestMapping.class);
-    String basePath = requestMapping.value()[0];
-    List<Method> methodList = ReflectUtils.getMethodsByAnnotation(clazz, OpenAPI.class);
+    ClassPathScanningCandidateComponentProvider scanner =
+        new ClassPathScanningCandidateComponentProvider(false);
+    scanner.addIncludeFilter(new AnnotationTypeFilter(RestController.class));
+    for (BeanDefinition beanDefinition :
+        scanner.findCandidateComponents("org.apache.streampark.console")) {
+      try {
+        initControllerSchema(Class.forName(beanDefinition.getBeanClassName()));
+      } catch (Throwable e) {
+        log.warn(
+            "Init OpenAPI schema failed for {}: {}",
+            beanDefinition.getBeanClassName(),
+            e.getMessage());
+      }
+    }
+  }
 
-    for (Method method : methodList) {
+  private void initControllerSchema(Class<?> controller) {
+    RequestMapping requestMapping = controller.getDeclaredAnnotation(RequestMapping.class);
+    String basePath = requestMapping == null ? "" : firstPath(requestMapping.value());
+    for (Method method : ReflectUtils.getMethodsByAnnotation(controller, OpenAPI.class)) {
+      OpenAPI openAPI = method.getDeclaredAnnotation(OpenAPI.class);
       OpenAPISchema detail = new OpenAPISchema();
 
       List<OpenAPISchema.Schema> headerList = new ArrayList<>();
-      OpenAPI openAPI = method.getDeclaredAnnotation(OpenAPI.class);
-      for (OpenAPI.Param header : openAPI.header()) {
-        headerList.add(paramToSchema(header));
+      if (openAPI.header().length == 0) {
+        headerList.add(
+            newSchema("Authorization", String.class, true, "", "Access authorization token", ""));
+      } else {
+        for (OpenAPI.Param header : openAPI.header()) {
+          headerList.add(paramToSchema(header));
+        }
       }
 
       List<OpenAPISchema.Schema> paramList = new ArrayList<>();
-      for (OpenAPI.Param param : openAPI.param()) {
-        paramList.add(paramToSchema(param));
+      if (openAPI.param().length == 0) {
+        deriveParameters(method, paramList);
+      } else {
+        for (OpenAPI.Param param : openAPI.param()) {
+          paramList.add(paramToSchema(param));
+        }
       }
 
       detail.setSchema(paramList);
@@ -125,16 +165,148 @@ public class OpenAPIComponent {
 
       Tuple2<String, String[]> methodURI = getMethodAndRequestURI(method);
       String[] requestURI = methodURI.t2;
-      String uri = (requestURI != null && requestURI.length > 0) ? requestURI[0] : "";
-      String restURI = "/" + basePath;
-      if (uri != null) {
-        restURI += "/" + uri;
-      }
+      String uri = firstPath(requestURI);
+      String restURI = "/" + basePath + "/" + uri;
       restURI = restURI.replaceAll("/+", "/").replaceAll("/$", "");
       detail.setUrl(restURI);
       detail.setMethod(methodURI.t1);
-      schemas.put(openAPI.name(), detail);
+
+      String name = openAPI.name();
+      if (StringUtils.isBlank(name)) {
+        name = controller.getSimpleName() + "." + method.getName();
+      }
+      String uniqueName = name;
+      int index = 2;
+      while (schemas.containsKey(uniqueName)) {
+        uniqueName = name + "#" + index++;
+      }
+      schemas.put(uniqueName, detail);
     }
+  }
+
+  private static String firstPath(String[] paths) {
+    if (paths == null || paths.length == 0) {
+      return "";
+    }
+    String path = paths[0];
+    return path == null ? "" : path.replaceAll("^/+|/+$", "");
+  }
+
+  private void deriveParameters(Method method, List<OpenAPISchema.Schema> paramList) {
+    Parameter[] parameters = method.getParameters();
+    for (int i = 0; i < parameters.length; i++) {
+      Parameter parameter = parameters[i];
+      Class<?> type = parameter.getType();
+      if (isInfrastructureType(type)) {
+        continue;
+      }
+
+      RequestHeader header = parameter.getAnnotation(RequestHeader.class);
+      if (header != null) {
+        String name = firstNonBlank(header.value(), header.name());
+        if (StringUtils.isNotBlank(name)) {
+          paramList.add(newSchema(name, type, header.required(), header.defaultValue(), "", ""));
+        }
+        continue;
+      }
+
+      RequestBody body = parameter.getAnnotation(RequestBody.class);
+      if (body != null) {
+        paramList.add(newSchema("body", type, body.required(), "", "JSON request body", ""));
+        continue;
+      }
+
+      RequestParam requestParam = parameter.getAnnotation(RequestParam.class);
+      if (requestParam != null) {
+        String name = firstNonBlank(requestParam.value(), requestParam.name());
+        String defaultValue =
+            ValueConstants.DEFAULT_NONE.equals(requestParam.defaultValue())
+                ? ""
+                : requestParam.defaultValue();
+        paramList.add(
+            newSchema(
+                StringUtils.isBlank(name) ? parameterName(parameter, i) : name,
+                type,
+                requestParam.required(),
+                defaultValue,
+                "",
+                ""));
+        continue;
+      }
+
+      PathVariable pathVariable = parameter.getAnnotation(PathVariable.class);
+      if (pathVariable != null) {
+        String name = firstNonBlank(pathVariable.value(), pathVariable.name());
+        paramList.add(
+            newSchema(
+                StringUtils.isBlank(name) ? parameterName(parameter, i) : name,
+                type,
+                true,
+                "",
+                "",
+                ""));
+        continue;
+      }
+
+      if (isSimpleType(type)) {
+        paramList.add(newSchema(parameterName(parameter, i), type, false, "", "", ""));
+      } else {
+        for (Field field : type.getDeclaredFields()) {
+          if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) {
+            continue;
+          }
+          paramList.add(
+              newSchema(field.getName(), field.getType(), false, "", "", field.getName()));
+        }
+      }
+    }
+  }
+
+  private static boolean isInfrastructureType(Class<?> type) {
+    return HttpServletRequest.class.isAssignableFrom(type)
+        || HttpServletResponse.class.isAssignableFrom(type)
+        || HttpSession.class.isAssignableFrom(type)
+        || Principal.class.isAssignableFrom(type);
+  }
+
+  private static boolean isSimpleType(Class<?> type) {
+    return type.isPrimitive()
+        || type.isEnum()
+        || Number.class.isAssignableFrom(type)
+        || type == String.class
+        || type == Boolean.class
+        || type == Character.class
+        || Date.class.isAssignableFrom(type);
+  }
+
+  private static String firstNonBlank(String first, String second) {
+    return StringUtils.isBlank(first) ? second : first;
+  }
+
+  private static String parameterName(Parameter parameter, int index) {
+    String name = parameter.getName();
+    if (StringUtils.isBlank(name) || name.matches("arg\\d+")) {
+      return "arg" + index;
+    }
+    return name;
+  }
+
+  private OpenAPISchema.Schema newSchema(
+      String name,
+      Class<?> type,
+      boolean required,
+      String defaultValue,
+      String description,
+      String bindFor) {
+    OpenAPISchema.Schema schema = new OpenAPISchema.Schema();
+    schema.setName(name);
+    String typeName = types.get(type.getSimpleName());
+    schema.setType(typeName == null ? "string(" + type.getSimpleName() + ")" : typeName);
+    schema.setRequired(required);
+    schema.setDescription(description);
+    schema.setDefaultValue(defaultValue == null ? "" : defaultValue);
+    schema.setBindFor(StringUtils.isBlank(bindFor) ? name : bindFor);
+    return schema;
   }
 
   private OpenAPISchema.Schema paramToSchema(OpenAPI.Param param) {
@@ -183,6 +355,11 @@ public class OpenAPIComponent {
     PutMapping putMapping = method.getDeclaredAnnotation(PutMapping.class);
     if (putMapping != null) {
       return Tuple2.of(HttpMethod.PUT.name(), putMapping.value());
+    }
+
+    RequestMapping requestMapping = method.getDeclaredAnnotation(RequestMapping.class);
+    if (requestMapping != null) {
+      return Tuple2.of("", requestMapping.value());
     }
 
     throw new IllegalArgumentException(

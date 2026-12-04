@@ -21,6 +21,7 @@ import org.apache.streampark.console.base.domain.ResponseCode;
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.ApiAlertException;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.enums.LoginType;
 import org.apache.streampark.console.core.service.ServiceHelper;
@@ -61,6 +62,7 @@ public class UserController {
 
   @PostMapping("list")
   @RequiresPermissions("user:view")
+  @OpenAPI
   public RestResponse userList(RestRequest restRequest, User user) {
     IPage<User> userList = userService.page(user, restRequest);
     return RestResponse.success(userList);
@@ -68,6 +70,7 @@ public class UserController {
 
   @PostMapping("post")
   @RequiresPermissions("user:add")
+  @OpenAPI
   public RestResponse addUser(@Valid User user) throws Exception {
     user.setLoginType(LoginType.PASSWORD);
     this.userService.createUser(user);
@@ -77,6 +80,7 @@ public class UserController {
   @PutMapping("update")
   @PermissionScope(user = "#user.id")
   @RequiresPermissions("user:update")
+  @OpenAPI
   public RestResponse updateUser(@Valid User user) throws Exception {
     this.userService.updateUser(user);
     return RestResponse.success();
@@ -85,6 +89,7 @@ public class UserController {
   @DeleteMapping("delete")
   @PermissionScope(user = "#userId")
   @RequiresPermissions("user:delete")
+  @OpenAPI
   public RestResponse deleteUser(Long userId) throws Exception {
     this.userService.deleteUser(userId);
     return RestResponse.success();
@@ -92,12 +97,14 @@ public class UserController {
 
   @RequiresPermissions("token:add")
   @PostMapping("get_no_token_user")
+  @OpenAPI
   public RestResponse noTokenUser() {
     List<User> userList = this.userService.getNoTokenUser();
     return RestResponse.success(userList);
   }
 
   @PostMapping("check/name")
+  @OpenAPI
   public RestResponse checkUserName(@NotBlank(message = "{required}") String username) {
     boolean result = this.userService.findByName(username) == null;
     return RestResponse.success(result);
@@ -105,6 +112,7 @@ public class UserController {
 
   @PermissionScope(user = "#user.id")
   @PutMapping("password")
+  @OpenAPI
   public RestResponse updatePassword(User user) throws Exception {
     userService.updatePassword(user);
     return RestResponse.success();
@@ -112,6 +120,7 @@ public class UserController {
 
   @PutMapping("password/reset")
   @RequiresPermissions("user:reset")
+  @OpenAPI
   public RestResponse resetPassword(@NotBlank(message = "{required}") String username)
       throws Exception {
     String newPass = this.userService.resetPassword(username);
@@ -119,6 +128,7 @@ public class UserController {
   }
 
   @PostMapping("set_team")
+  @OpenAPI
   public RestResponse setTeam(Long teamId) {
     Team team = teamService.getById(teamId);
     if (team == null) {
@@ -138,6 +148,7 @@ public class UserController {
   }
 
   @PostMapping("app_owners")
+  @OpenAPI
   public RestResponse appOwners(Long teamId) {
     List<User> userList = userService.findByAppOwner(teamId);
     userList.forEach(User::dataMasking);

@@ -18,6 +18,7 @@
 package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.service.ApplicationService;
 
 import org.apache.shiro.authz.annotation.RequiresPermissions;
@@ -41,6 +42,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("uploadJars")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listUploadJars() {
     List<String> jars = applicationService.historyUploadJars();
     return RestResponse.success(jars);
@@ -48,6 +50,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("k8sNamespaces")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listK8sNamespace() {
     List<String> namespaces = applicationService.getRecentK8sNamespace();
     return RestResponse.success(namespaces);
@@ -55,6 +58,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("k8sClusterId")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse recentK8sClusterId() {
     List<String> clusterIds = applicationService.getRecentK8sClusterId();
     return RestResponse.success(clusterIds);
@@ -62,6 +66,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("flinkBaseImages")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listFlinkBaseImage() {
     List<String> images = applicationService.getRecentFlinkBaseImage();
     return RestResponse.success(images);
@@ -69,6 +74,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("flinkPodTemplates")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listPodTemplate() {
     List<String> templates = applicationService.getRecentK8sPodTemplate();
     return RestResponse.success(templates);
@@ -76,6 +82,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("flinkJmPodTemplates")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listJmPodTemplate() {
     List<String> templates = applicationService.getRecentK8sJmPodTemplate();
     return RestResponse.success(templates);
@@ -83,6 +90,7 @@ public class ApplicationHistoryController {
 
   @PostMapping("flinkTmPodTemplates")
   @RequiresPermissions("app:create")
+  @OpenAPI
   public RestResponse listTmPodTemplate() {
     List<String> templates = applicationService.getRecentK8sTmPodTemplate();
     return RestResponse.success(templates);

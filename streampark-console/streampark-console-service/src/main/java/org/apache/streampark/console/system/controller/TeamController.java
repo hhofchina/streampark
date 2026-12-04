@@ -19,6 +19,7 @@ package org.apache.streampark.console.system.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.system.entity.Team;
 import org.apache.streampark.console.system.service.TeamService;
 
@@ -46,12 +47,14 @@ public class TeamController {
   @Autowired private TeamService teamService;
 
   @PostMapping("list")
+  @OpenAPI
   public RestResponse teamList(RestRequest restRequest, Team team) {
     IPage<Team> teamList = teamService.page(team, restRequest);
     return RestResponse.success(teamList);
   }
 
   @PostMapping("check/name")
+  @OpenAPI
   public RestResponse checkTeamName(@NotBlank(message = "{required}") String teamName) {
     Team result = this.teamService.findByName(teamName);
     return RestResponse.success(result == null);
@@ -59,6 +62,7 @@ public class TeamController {
 
   @PostMapping("post")
   @RequiresPermissions("team:add")
+  @OpenAPI
   public RestResponse addTeam(@Valid Team team) {
     this.teamService.createTeam(team);
     return RestResponse.success();
@@ -66,6 +70,7 @@ public class TeamController {
 
   @DeleteMapping("delete")
   @RequiresPermissions("team:delete")
+  @OpenAPI
   public RestResponse deleteTeam(Team team) {
     this.teamService.deleteTeam(team.getId());
     return RestResponse.success();
@@ -73,6 +78,7 @@ public class TeamController {
 
   @PutMapping("update")
   @RequiresPermissions("team:update")
+  @OpenAPI
   public RestResponse updateTeam(Team team) {
     this.teamService.updateTeam(team);
     return RestResponse.success();

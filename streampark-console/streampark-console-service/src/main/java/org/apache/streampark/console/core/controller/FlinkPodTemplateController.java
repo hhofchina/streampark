@@ -19,6 +19,7 @@ package org.apache.streampark.console.core.controller;
 
 import org.apache.streampark.common.util.HostsUtils;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.flink.kubernetes.PodTemplateParser;
 
 import org.apache.commons.lang3.StringUtils;
@@ -42,6 +43,7 @@ import java.util.stream.Collectors;
 public class FlinkPodTemplateController {
 
   @PostMapping("sysHosts")
+  @OpenAPI
   public RestResponse getHosts() {
     // hostname -> ipv4
     Map<String, String> hostMap = HostsUtils.getSystemHostsAsJava(true);
@@ -53,12 +55,14 @@ public class FlinkPodTemplateController {
   }
 
   @PostMapping("init")
+  @OpenAPI
   public RestResponse getInitContent() {
     return RestResponse.success(PodTemplateParser.getInitPodTemplateContent());
   }
 
   /** @param hosts hostname:ipv4,hostname:ipv4,hostname:ipv4... */
   @PostMapping("compHostAlias")
+  @OpenAPI
   public RestResponse completeHostAlias(String hosts, String podTemplate) {
     Map<String, String> hostMap = covertHostsParamToMap(hosts);
     String completedPodTemplate = PodTemplateParser.completeHostAliasSpec(hostMap, podTemplate);
@@ -83,6 +87,7 @@ public class FlinkPodTemplateController {
   }
 
   @PostMapping("extractHostAlias")
+  @OpenAPI
   public RestResponse extractHostAlias(String podTemplate) {
     Map<String, String> hosts = PodTemplateParser.extractHostAliasMap(podTemplate);
     List<String> friendlyHosts =
@@ -94,6 +99,7 @@ public class FlinkPodTemplateController {
 
   /** @param hosts hostname:ipv4,hostname:ipv4,hostname:ipv4... */
   @PostMapping("previewHostAlias")
+  @OpenAPI
   public RestResponse previewHostAlias(String hosts) {
     Map<String, String> hostMap = covertHostsParamToMap(hosts);
     String podTemplate = PodTemplateParser.previewHostAliasSpec(hostMap);

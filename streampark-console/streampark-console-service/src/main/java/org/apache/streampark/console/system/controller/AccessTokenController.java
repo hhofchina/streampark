@@ -19,6 +19,7 @@ package org.apache.streampark.console.system.controller;
 
 import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.enums.AccessTokenState;
 import org.apache.streampark.console.core.service.ServiceHelper;
 import org.apache.streampark.console.system.entity.AccessToken;
@@ -49,6 +50,7 @@ public class AccessTokenController {
   /** generate token string */
   @PostMapping(value = "create")
   @RequiresPermissions("token:add")
+  @OpenAPI
   public RestResponse createToken(
       @NotBlank(message = "{required}") Long userId,
       @RequestParam(required = false) String description)
@@ -57,6 +59,7 @@ public class AccessTokenController {
   }
 
   @PostMapping(value = "check")
+  @OpenAPI
   public RestResponse verifyToken() {
     Long userId = serviceHelper.getUserId();
     RestResponse restResponse = RestResponse.success();
@@ -74,6 +77,7 @@ public class AccessTokenController {
   /** query token list */
   @PostMapping(value = "list")
   @RequiresPermissions("token:view")
+  @OpenAPI
   public RestResponse tokensList(RestRequest restRequest, AccessToken accessToken) {
     IPage<AccessToken> accessTokens = accessTokenService.page(accessToken, restRequest);
     return RestResponse.success(accessTokens);
@@ -82,6 +86,7 @@ public class AccessTokenController {
   /** update token status */
   @PostMapping("toggle")
   @RequiresPermissions("token:add")
+  @OpenAPI
   public RestResponse toggleToken(@NotNull(message = "{required}") Long tokenId) {
     return accessTokenService.toggle(tokenId);
   }
@@ -89,6 +94,7 @@ public class AccessTokenController {
   /** delete token by id */
   @DeleteMapping(value = "delete")
   @RequiresPermissions("token:delete")
+  @OpenAPI
   public RestResponse deleteToken(@NotBlank(message = "{required}") Long tokenId) {
     boolean res = accessTokenService.delete(tokenId);
     return RestResponse.success(res);

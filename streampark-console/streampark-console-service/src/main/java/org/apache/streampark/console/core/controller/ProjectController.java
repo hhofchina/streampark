@@ -21,6 +21,7 @@ import org.apache.streampark.console.base.domain.RestRequest;
 import org.apache.streampark.console.base.domain.RestResponse;
 import org.apache.streampark.console.base.exception.ApiAlertException;
 import org.apache.streampark.console.core.annotation.AppUpdated;
+import org.apache.streampark.console.core.annotation.OpenAPI;
 import org.apache.streampark.console.core.annotation.PermissionScope;
 import org.apache.streampark.console.core.entity.Project;
 import org.apache.streampark.console.core.enums.GitAuthorizedError;
@@ -53,6 +54,7 @@ public class ProjectController {
   @PostMapping("create")
   @PermissionScope(team = "#project.teamId")
   @RequiresPermissions("project:create")
+  @OpenAPI
   public RestResponse create(Project project) {
     ApiAlertException.throwIfNull(
         project.getTeamId(), "The teamId can't be null. Create team failed.");
@@ -63,6 +65,7 @@ public class ProjectController {
   @PostMapping("update")
   @RequiresPermissions("project:update")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse update(Project project) {
     boolean update = projectService.update(project);
     return RestResponse.success().data(update);
@@ -70,6 +73,7 @@ public class ProjectController {
 
   @PostMapping("get")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse get(Project project) {
     return RestResponse.success().data(projectService.getById(project.getId()));
   }
@@ -77,6 +81,7 @@ public class ProjectController {
   @PostMapping("build")
   @RequiresPermissions("project:build")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse build(Project project) throws Exception {
     projectService.build(project.getId());
     return RestResponse.success();
@@ -85,6 +90,7 @@ public class ProjectController {
   @PostMapping("buildlog")
   @RequiresPermissions("project:build")
   @PermissionScope(team = "#teamId")
+  @OpenAPI
   public RestResponse buildLog(
       Long id,
       @RequestParam(value = "startOffset", required = false) Long startOffset,
@@ -95,6 +101,7 @@ public class ProjectController {
   @PostMapping("list")
   @RequiresPermissions("project:view")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse list(Project project, RestRequest restRequest) {
     if (project.getTeamId() == null) {
       return RestResponse.success(Collections.emptyList());
@@ -105,6 +112,7 @@ public class ProjectController {
 
   @PostMapping("branches")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse branches(Project project) {
     List<String> branches = projectService.getAllBranches(project);
     List<String> tags = projectService.getAllTags(project);
@@ -117,6 +125,7 @@ public class ProjectController {
   @PostMapping("delete")
   @RequiresPermissions("project:delete")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse delete(Project project) {
     Boolean deleted = projectService.delete(project.getId());
     return RestResponse.success().data(deleted);
@@ -124,6 +133,7 @@ public class ProjectController {
 
   @PostMapping("gitcheck")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse gitCheck(Project project) {
     GitAuthorizedError error = projectService.gitCheck(project);
     return RestResponse.success().data(error.getType());
@@ -131,6 +141,7 @@ public class ProjectController {
 
   @PostMapping("exists")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse exists(Project project) {
     boolean exists = projectService.checkExists(project);
     return RestResponse.success().data(exists);
@@ -138,6 +149,7 @@ public class ProjectController {
 
   @PostMapping("modules")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse modules(Project project) {
     List<String> result = projectService.modules(project.getId());
     return RestResponse.success().data(result);
@@ -145,6 +157,7 @@ public class ProjectController {
 
   @PostMapping("jars")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse jars(Project project) {
     List<String> result = projectService.jars(project);
     return RestResponse.success().data(result);
@@ -152,6 +165,7 @@ public class ProjectController {
 
   @PostMapping("listconf")
   @PermissionScope(team = "#project.teamId")
+  @OpenAPI
   public RestResponse listConf(Project project) {
     List<Map<String, Object>> list = projectService.listConf(project);
     return RestResponse.success().data(list);
@@ -159,6 +173,7 @@ public class ProjectController {
 
   @PostMapping("select")
   @PermissionScope(team = "#teamId")
+  @OpenAPI
   public RestResponse select(@RequestParam Long teamId) {
     List<Project> list = projectService.findByTeamId(teamId);
     return RestResponse.success().data(list);
